@@ -50,28 +50,135 @@ return only the items the user's roles allow, and `dashboard-web` builds its sid
 | admin | Dashboard, Member › Users, My profile |
 | superAdmin | Dashboard, Member › Users, Member › Admins, My profile |
 
-## Run it
+## Getting started
 
-Needs Node.js 20+, MongoDB on `localhost:27017` and RabbitMQ 4 on `localhost:5672`.
-No MongoDB? `npm run infra:up` starts one in Docker (`docker-compose.yml` also has an optional RabbitMQ).
+### Prerequisites
 
-```bash
-npm install            # root: installs concurrently
-npm run install:all    # installs every service and app
-```
+- Node.js 20 or newer
+- MongoDB on `localhost:27017`
+- RabbitMQ 4 on `localhost:5672`
 
-Copy each `.env.example` to `.env` (backend) or `.env.local` (frontends), then:
+No MongoDB or RabbitMQ installed? Start them with Docker from the project root:
 
 ```bash
-npm run dev            # starts all 5 projects together
+docker compose up -d mongodb                          # MongoDB
+docker compose --profile rabbitmq up -d rabbitmq      # RabbitMQ (management UI: http://localhost:15672, guest / guest)
 ```
 
-On first start `user-service` creates a super admin from `SEED_ADMIN_USERNAME` / `SEED_ADMIN_PASSWORD`
-(default `superadmin` / `superadmin1234`; change it outside local development).
+All commands below run from the project root (`CRUD-users-nestjs-microservice/`).
 
-- User site: http://localhost:3000
-- Dashboard: http://localhost:3100
-- Swagger: http://localhost:4000/docs and http://localhost:4100/docs
+---
+
+### Backend (NestJS)
+
+Three services. Start **`user-service` first**: the two API gateways send every request to it.
+
+| Order | Service | Folder | Runs on |
+| --- | --- | --- | --- |
+| 1 | User microservice | `user-service` | HTTP 3003 (health), TCP 4003, RabbitMQ queue |
+| 2 | User-side API | `web-api` | http://localhost:4000 · Swagger at `/docs` |
+| 3 | Admin-side API | `dashboard-api` | http://localhost:4100 · Swagger at `/docs` |
+
+**1. Install and configure** (first time only)
+
+```bash
+cd user-service  && npm install && cp .env.example .env && cd ..
+cd web-api       && npm install && cp .env.example .env && cd ..
+cd dashboard-api && npm install && cp .env.example .env && cd ..
+```
+
+Edit each `.env` if your MongoDB or RabbitMQ is not on the default address.
+Change `JWT_SECRET` in `web-api/.env` and `dashboard-api/.env` for anything beyond local use.
+
+**2. Start each service in its own terminal**
+
+```bash
+# terminal 1
+cd user-service && npm run start:dev
+```
+
+```bash
+# terminal 2
+cd web-api && npm run start:dev
+```
+
+```bash
+# terminal 3
+cd dashboard-api && npm run start:dev
+```
+
+**3. Check it's running**
+
+```bash
+curl http://localhost:3003/health   # {"status":"ok","service":"user-service"}
+curl http://localhost:4000/health   # {"status":"ok"}
+curl http://localhost:4100/health   # {"status":"ok"}
+```
+
+On its first start, `user-service` creates a super admin from `SEED_ADMIN_USERNAME` / `SEED_ADMIN_PASSWORD`
+in `user-service/.env` (default `superadmin` / `superadmin1234`). Change it for anything beyond local use.
+
+**Production build**
+
+```bash
+cd <service> && npm run build && npm run start:prod
+```
+
+---
+
+### Frontend (Next.js)
+
+Two apps. Start the backend first: each app calls its API.
+
+| App | Folder | Runs on | Calls |
+| --- | --- | --- | --- |
+| User site | `user-web` | http://localhost:3000 | `web-api` (:4000) |
+| Admin dashboard | `dashboard-web` | http://localhost:3100 | `dashboard-api` (:4100) |
+
+**1. Install and configure** (first time only)
+
+```bash
+cd user-web      && npm install && cp .env.example .env.local && cd ..
+cd dashboard-web && npm install && cp .env.example .env.local && cd ..
+```
+
+`.env.local` holds `NEXT_PUBLIC_API_URL`, the address of the app's API. Change it if the API runs elsewhere.
+
+**2. Start each app in its own terminal**
+
+```bash
+# terminal 4
+cd user-web && npm run dev
+```
+
+```bash
+# terminal 5
+cd dashboard-web && npm run dev
+```
+
+**3. Open them**
+
+- User site: http://localhost:3000. Create an account on the register page.
+- Dashboard: http://localhost:3100. Sign in as the seeded super admin.
+
+**Production build**
+
+```bash
+cd <app> && npm run build && npm start
+```
+
+---
+
+### Everything at once
+
+After the install and configure steps above, one command starts all five projects in one terminal:
+
+```bash
+npm install     # first time only: installs the runner (concurrently)
+npm run dev
+```
+
+`npm run install:all` installs every project, and `npm run build:all` builds every project.
 
 ## Differences from huaysom
 
