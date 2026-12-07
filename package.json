@@ -8,7 +8,10 @@
     "build:all": "npm --prefix user-service run build && npm --prefix web-api run build && npm --prefix dashboard-api run build && npm --prefix user-web run build && npm --prefix dashboard-web run build",
     "infra:up": "docker compose up -d mongodb",
     "infra:down": "docker compose down",
-    "dev": "concurrently -k -n user-service,web-api,dashboard-api,user-web,dashboard-web -c magenta,blue,cyan,green,yellow \"npm --prefix user-service run start:dev\" \"npm --prefix web-api run start:dev\" \"npm --prefix dashboard-api run start:dev\" \"npm --prefix user-web run dev\" \"npm --prefix dashboard-web run dev\""
+    "dev": "concurrently -k -n user-service,web-api,dashboard-api,user-web,dashboard-web -c magenta,blue,cyan,green,yellow \"npm --prefix user-service run start:dev\" \"npm --prefix web-api run start:dev\" \"npm --prefix dashboard-api run start:dev\" \"npm --prefix user-web run dev\" \"npm --prefix dashboard-web run dev\"",
+    "tabs": "bash scripts/open-terminals.sh",
+    "tabs:backend": "bash scripts/open-terminals.sh backend",
+    "tabs:frontend": "bash scripts/open-terminals.sh frontend"
   },
   "devDependencies": {
     "concurrently": "^9.2.1"

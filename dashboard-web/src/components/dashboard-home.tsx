@@ -18,7 +18,7 @@ const STATS: Stat[] = [
   { label: "Admins", query: "role=admin", href: "/admins", superAdminOnly: true },
 ];
 
-export default function DashboardHome() {
+export function DashboardHome() {
   const { user } = useAuth();
   const isSuperAdmin = user.roles.includes("superAdmin");
   const stats = STATS.filter((s) => !s.superAdminOnly || isSuperAdmin);

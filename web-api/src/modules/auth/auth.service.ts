@@ -1,7 +1,7 @@
 import { Inject, Injectable } from '@nestjs/common'
 import { JwtService } from '@nestjs/jwt'
 import { ClientProxy } from '@nestjs/microservices'
-import { JWT_SCOPE, RMQ_USER_SERVICE, ROLE_USER, TCP_USER_SERVICE } from '../../constants'
+import { JWT_SCOPE, RMQ_USER_SERVICE, TCP_USER_SERVICE } from '../../constants'
 import {
   USER_GET_BY_ID,
   USER_REGISTER,
@@ -37,12 +37,12 @@ export class AuthService {
     return this.createToken(user)
   }
 
-  // POST -> RMQ
+  // POST -> RMQ. Any active account can sign in to the user side (user, admin, superAdmin).
   async login(body: LoginDto): Promise<AuthResult> {
     const user = await sendToService<UserInterface>(
       this.rmqUserService,
       USER_VALIDATE_LOGIN,
-      { ...body, roles: [ROLE_USER] },
+      body,
     )
     return this.createToken(user)
   }

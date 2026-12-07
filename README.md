@@ -36,7 +36,7 @@ Errors cross the boundary as `{ statusCode, message }` (`RpcException`) and the 
 
 Roles are `user`, `admin`, `superAdmin` (same names as huaysom).
 
-- **user-web** sign-in: only accounts with the `user` role.
+- **user-web** sign-in: any active account (`user`, `admin` or `superAdmin`).
 - **dashboard** sign-in: only `admin` or `superAdmin`.
 - `admin` can manage plain users only, and can only assign the `user` role.
 - `superAdmin` can manage everyone and assign any role.
@@ -169,9 +169,23 @@ cd <app> && npm run build && npm start
 
 ---
 
-### Everything at once
+### One command: a terminal tab per service (macOS)
 
-After the install and configure steps above, one command starts all five projects in one terminal:
+After the install and configure steps above, this opens a new terminal window with one tab per service,
+each already running in dev mode. It uses iTerm2 if installed, otherwise Terminal (a window per service).
+
+```bash
+npm run tabs                    # all 5 services
+npm run tabs:backend            # user-service, web-api, dashboard-api
+npm run tabs:frontend           # user-web, dashboard-web
+npm run tabs -- web-api user-web   # any services by name
+```
+
+Stop a service with Ctrl+C in its tab. Add `DRY_RUN=1` in front to print the commands without opening anything.
+
+### One command: everything in one terminal
+
+Starts all five projects in the current terminal, with the output of each prefixed by its name:
 
 ```bash
 npm install     # first time only: installs the runner (concurrently)

@@ -3,22 +3,22 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { MenuItem } from "@/lib/api";
-import { useAuth } from "./auth-provider";
+import { useAuthContext } from "./auth-provider";
 
 /** Renders exactly the menu dashboard-api returned for the user's roles. */
 export function Sidebar() {
-  const { user, menus, logout } = useAuth();
+  const { state, logout } = useAuthContext();
 
   return (
     <aside className="flex w-full shrink-0 flex-col border-b border-black/10 bg-black/[0.02] md:min-h-screen md:w-60 md:border-r md:border-b-0 dark:border-white/10 dark:bg-white/[0.03]">
       <div className="px-4 py-4">
         <p className="text-lg font-semibold">Dashboard</p>
-        <p className="text-xs opacity-60">
-          {user.username} · {user.roles.join(", ")}
+        <p className="h-4 text-xs opacity-60">
+          {state ? `${state.user.username} · ${state.user.roles.join(", ")}` : ""}
         </p>
       </div>
       <nav className="flex-1 px-2 pb-2">
-        <MenuList items={menus} />
+        {state ? <MenuList items={state.menus} /> : <p className="px-3 py-2 text-sm opacity-50">Loading menu…</p>}
       </nav>
       <div className="p-2">
         <button

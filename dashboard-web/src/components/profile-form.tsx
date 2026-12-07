@@ -4,7 +4,7 @@ import { FormEvent, useState } from "react";
 import { useAuth } from "@/components/auth-provider";
 import { api } from "@/lib/api";
 
-export default function ProfilePage() {
+export function ProfileForm() {
   const { user, refresh } = useAuth();
   const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null);
 
