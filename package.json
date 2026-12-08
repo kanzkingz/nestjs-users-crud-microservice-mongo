@@ -1,6 +1,7 @@
 {
   "name": "crud-users-nestjs-microservice",
   "private": true,
+  "workspaces": ["user-web", "dashboard-web", "web-api", "dashboard-api", "user-service"],
   "version": "1.0.0",
   "description": "CRUD users with NestJS microservices (TCP + RabbitMQ), MongoDB and two Next.js frontends",
   "scripts": {

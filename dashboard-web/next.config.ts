@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import path from "node:path";
 
 const nextConfig: NextConfig = {
   // keep the dev "N" button away from the sidebar's Sign out link
@@ -6,8 +7,8 @@ const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
   turbopack: {
-    // keep Next from treating a lockfile in the home folder as the project root
-    root: __dirname,
+    // monorepo root: deps are hoisted to ../node_modules (npm workspaces)
+    root: path.join(__dirname, ".."),
     rules: {
       "*.css": {
         loaders: ["@tailwindcss/turbopack"],
