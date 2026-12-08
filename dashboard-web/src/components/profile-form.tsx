@@ -33,7 +33,7 @@ export function ProfileForm() {
   }
 
   const input =
-    "w-full rounded-md border border-black/15 bg-transparent px-3 py-2 dark:border-white/20";
+    "w-full rounded-md border border-line bg-transparent px-3 py-2";
 
   return (
     <div className="max-w-md space-y-4">

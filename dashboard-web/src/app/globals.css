@@ -1,26 +1,57 @@
 @import "tailwindcss";
 
+/* Class-based dark mode: <html class="dark"> (set by the theme script / toggle). */
+@custom-variant dark (&:where(.dark, .dark *));
+
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --bg: #f3f5f9;
+  --card: #ffffff;
+  --line: #e7eaf0;
+  --fg: #2b3245;
+  --muted: #8a93a6;
+  --track: #e9edf3;
+  --brand: #1ec27c;
+  --accent: #2f8bff;
+  --warn: #f5b83d;
+  --danger: #f2614c;
+  --shadow: 0 2px 10px rgb(30 40 70 / 0.05);
+  color-scheme: light;
+}
+
+.dark {
+  --bg: #0e1320;
+  --card: #161c2b;
+  --line: #242c3e;
+  --fg: #e6e9f0;
+  --muted: #8b95a9;
+  --track: #263046;
+  --brand: #2bd48c;
+  --accent: #4d9bff;
+  --shadow: 0 2px 10px rgb(0 0 0 / 0.3);
+  color-scheme: dark;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
+  --color-background: var(--bg);
+  --color-foreground: var(--fg);
+  --color-bg: var(--bg);
+  --color-card: var(--card);
+  --color-line: var(--line);
+  --color-fg: var(--fg);
+  --color-muted: var(--muted);
+  --color-track: var(--track);
+  --color-brand: var(--brand);
+  --color-accent: var(--accent);
+  --color-warn: var(--warn);
+  --color-danger: var(--danger);
+  --shadow-card: var(--shadow);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
-}
-
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-geist-sans), Arial, Helvetica, sans-serif;
+  transition: background-color 0.2s, color 0.2s;
 }

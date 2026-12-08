@@ -29,13 +29,13 @@ export default function LoginPage() {
   }
 
   const input =
-    "w-full rounded-md border border-black/15 bg-transparent px-3 py-2 outline-none focus:border-blue-600 dark:border-white/20";
+    "w-full rounded-md border border-line bg-transparent px-3 py-2 outline-none focus:border-blue-600";
 
   return (
     <main className="flex flex-1 items-center justify-center px-4 py-12">
       <form
         onSubmit={onSubmit}
-        className="w-full max-w-sm space-y-4 rounded-xl border border-black/10 p-6 shadow-sm dark:border-white/15"
+        className="w-full max-w-sm space-y-4 rounded-2xl bg-card p-6 shadow-card"
       >
         <div>
           <h1 className="text-xl font-semibold">Dashboard sign-in</h1>

@@ -18,7 +18,7 @@ export function Protected({ children }: { children: ReactNode }) {
   if (!state) return <p className="opacity-70">Loading…</p>;
   if (!menuPaths(state.menus).includes(pathname)) {
     return (
-      <div className="rounded-xl border border-black/10 p-6 dark:border-white/15">
+      <div className="rounded-2xl bg-card p-6 shadow-card">
         <h1 className="text-lg font-semibold">No access</h1>
         <p className="mt-1 text-sm opacity-70">Your role can&apos;t open this page.</p>
       </div>

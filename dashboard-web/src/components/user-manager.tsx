@@ -71,7 +71,7 @@ export function UserManager({ title, role }: { title: string; role: string }) {
             setPage(1);
             setSearch(e.target.value);
           }}
-          className="min-w-0 flex-1 rounded-md border border-black/15 bg-transparent px-3 py-2 text-sm dark:border-white/20"
+          className="min-w-0 flex-1 rounded-md border border-line bg-transparent px-3 py-2 text-sm"
         />
         <select
           value={status}
@@ -79,7 +79,7 @@ export function UserManager({ title, role }: { title: string; role: string }) {
             setPage(1);
             setStatus(e.target.value);
           }}
-          className="rounded-md border border-black/15 bg-transparent px-3 py-2 text-sm dark:border-white/20"
+          className="rounded-md border border-line bg-transparent px-3 py-2 text-sm"
         >
           <option value="">All statuses</option>
           {STATUSES.map((s) => (
@@ -92,9 +92,9 @@ export function UserManager({ title, role }: { title: string; role: string }) {
 
       {error && <p className="text-sm text-red-600">{error}</p>}
 
-      <div className="overflow-x-auto rounded-xl border border-black/10 dark:border-white/15">
+      <div className="overflow-x-auto rounded-2xl bg-card shadow-card">
         <table className="w-full text-left text-sm">
-          <thead className="bg-black/[0.03] dark:bg-white/[0.05]">
+          <thead className="bg-track/50">
             <tr>
               {["Username", "Name", "Email", "Roles", "Status", ""].map((h) => (
                 <th key={h} className="px-3 py-2 font-medium whitespace-nowrap">
@@ -150,7 +150,7 @@ export function UserManager({ title, role }: { title: string; role: string }) {
           <button
             disabled={page <= 1}
             onClick={() => setPage((p) => p - 1)}
-            className="rounded-md border border-black/15 px-3 py-1 disabled:opacity-40 dark:border-white/20"
+            className="rounded-md border border-line px-3 py-1 disabled:opacity-40"
           >
             Previous
           </button>
@@ -160,7 +160,7 @@ export function UserManager({ title, role }: { title: string; role: string }) {
           <button
             disabled={page >= totalPages}
             onClick={() => setPage((p) => p + 1)}
-            className="rounded-md border border-black/15 px-3 py-1 disabled:opacity-40 dark:border-white/20"
+            className="rounded-md border border-line px-3 py-1 disabled:opacity-40"
           >
             Next
           </button>
@@ -237,7 +237,7 @@ function UserFormModal({
   }
 
   const input =
-    "w-full rounded-md border border-black/15 bg-transparent px-3 py-2 dark:border-white/20";
+    "w-full rounded-md border border-line bg-transparent px-3 py-2";
 
   return (
     <div
@@ -248,7 +248,7 @@ function UserFormModal({
     >
       <form
         onSubmit={onSubmit}
-        className="max-h-full w-full max-w-md space-y-3 overflow-y-auto rounded-xl bg-background p-6 text-sm shadow-xl"
+        className="max-h-full w-full max-w-md space-y-3 overflow-y-auto rounded-2xl bg-card p-6 text-sm shadow-xl"
       >
         <h2 className="text-lg font-semibold">{isNew ? "New user" : `Edit ${user.username}`}</h2>
         {isNew && (
@@ -311,7 +311,7 @@ function UserFormModal({
           <button
             type="button"
             onClick={onClose}
-            className="rounded-md border border-black/15 px-4 py-2 dark:border-white/20"
+            className="rounded-md border border-line px-4 py-2"
           >
             Cancel
           </button>
