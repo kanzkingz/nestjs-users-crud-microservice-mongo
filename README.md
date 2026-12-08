@@ -1,4 +1,4 @@
-# CRUD Users · NestJS Microservices
+# 👥 CRUD Users · NestJS Microservices
 
 User management with **NestJS microservices**, **MongoDB**, **RabbitMQ** and two **Next.js** frontends:
 a user site and an admin dashboard.
@@ -11,17 +11,27 @@ dashboard-web (:3100) ──▶ dashboard-api (:4100) ──┘   write → Rabb
 
 | Folder | What it does | URL |
 | --- | --- | --- |
-| `user-web` | User site: register, sign in, profile | http://localhost:3000 |
-| `dashboard-web` | Admin dashboard: users, admins, charts | http://localhost:3100 |
-| `web-api` | API for the user site | http://localhost:4000/docs |
-| `dashboard-api` | API for the dashboard | http://localhost:4100/docs |
-| `user-service` | Owns the `users` collection | http://localhost:3003/health |
+| 🌐 `user-web` | User site: register, sign in, profile | http://localhost:3000 |
+| 📊 `dashboard-web` | Admin dashboard: users, admins, charts | http://localhost:3100 |
+| 🔌 `web-api` | API for the user site | http://localhost:4000/docs |
+| 🔌 `dashboard-api` | API for the dashboard | http://localhost:4100/docs |
+| 🗄️ `user-service` | Owns the `users` collection | http://localhost:3003/health |
 
 ---
 
-## Quick start
+## 📸 Screenshots
 
-**You need:** Node.js 20+, Docker (or your own MongoDB and RabbitMQ).
+| | ☀️ Light | 🌙 Dark |
+| --- | --- | --- |
+| **Login** | ![User login, light](docs/screenshots/user-login-light.png) | ![User login, dark](docs/screenshots/user-login-dark.png) |
+| **Profile** | ![User profile, light](docs/screenshots/user-profile-light.png) | ![User profile, dark](docs/screenshots/user-profile-dark.png) |
+| **Dashboard** | ![Admin dashboard, light](docs/screenshots/dashboard-light.png) | ![Admin dashboard, dark](docs/screenshots/dashboard-dark.png) |
+
+---
+
+## 🚀 Quick start
+
+📋 **You need:** Node.js 20+, Docker (or your own MongoDB and RabbitMQ).
 
 ```bash
 # 1. Start MongoDB and RabbitMQ
@@ -41,15 +51,15 @@ npm run dev
 
 Then open:
 
-- **User site:** http://localhost:3000. Create an account on the register page.
-- **Dashboard:** http://localhost:3100. Sign in as `superadmin` / `superadmin1234`.
+- 🌐 **User site:** http://localhost:3000. Create an account on the register page.
+- 📊 **Dashboard:** http://localhost:3100. Sign in as `superadmin` / `superadmin1234`.
 
-> The super admin is created on the first start of `user-service`, from `SEED_ADMIN_*` in `user-service/.env`.
+> ⚠️ The super admin is created on the first start of `user-service`, from `SEED_ADMIN_*` in `user-service/.env`.
 > Change it and the `JWT_SECRET` values for anything beyond local use.
 
 ---
 
-## Commands
+## 🛠️ Commands
 
 Run these from the project root.
 
@@ -77,7 +87,7 @@ curl localhost:4100/health
 
 ---
 
-## Configuration
+## ⚙️ Configuration
 
 | File | Key settings |
 | --- | --- |
@@ -91,13 +101,13 @@ The RabbitMQ management UI is at http://localhost:15672 (`guest` / `guest`).
 
 ---
 
-## Roles
+## 🔐 Roles
 
 | Role | Can sign in to | Can manage |
 | --- | --- | --- |
-| `user` | User site | Own profile |
-| `admin` | User site, dashboard | Plain users. Can only assign the `user` role |
-| `superAdmin` | User site, dashboard | Everyone, any role |
+| 👤 `user` | User site | Own profile |
+| 🛡️ `admin` | User site, dashboard | Plain users. Can only assign the `user` role |
+| 👑 `superAdmin` | User site, dashboard | Everyone, any role |
 
 Nobody can delete themselves, or change their own roles or status.
 
@@ -106,7 +116,7 @@ The menu is defined in `dashboard-api/src/modules/menu/menu.constants.ts`.
 
 ---
 
-## How the services talk
+## 🔀 How the services talk
 
 Reads go over **TCP**, and writes go over **RabbitMQ**. Each API gateway holds one client of each kind.
 
@@ -121,7 +131,7 @@ Errors travel back as `{ statusCode, message }`, and the gateways turn them into
 
 ---
 
-## Tech notes
+## 📝 Tech notes
 
 - NestJS 11, Mongoose 8, Next.js 16, React 19, Tailwind 4.
 - npm workspaces: there is one `node_modules` and one `package-lock.json`, both at the root.
