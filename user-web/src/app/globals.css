@@ -1,26 +1,60 @@
 @import "tailwindcss";
 
+/* Class-based dark mode: <html class="dark"> is set from the saved theme (light / dark / system). */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* One palette for every user-side page (login, register, profile). */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --cream: #fffdf7; /* page background */
+  --cream-2: #fdf3d6; /* background wedges */
+  --shade: #cdc7a8; /* curled shadow under the panel */
+  --brand: #36459a; /* blue panel */
+  --sun: #fde695; /* yellow accent: icons, primary buttons */
+  --sun-hover: #ffeeaa;
+  --card: #ffffff;
+  --ink: #1c2452; /* text on cards / on yellow */
+  --muted: #6b7394;
+  --line: rgb(28 36 82 / 0.09);
+  --hover: #f3f4fa;
+  --background: var(--cream);
+  --foreground: var(--ink);
+}
+
+.dark {
+  --cream: #11142a;
+  --cream-2: #191d3a;
+  --shade: rgb(0 0 0 / 0.45);
+  --brand: #27326f;
+  --card: #1b2142;
+  --ink: #e8eaf6;
+  --muted: #9aa1c4;
+  --line: rgb(255 255 255 / 0.1);
+  --hover: rgb(255 255 255 / 0.06);
+  color-scheme: dark;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
+  --color-cream: var(--cream);
+  --color-cream-2: var(--cream-2);
+  --color-shade: var(--shade);
+  --color-brand: var(--brand);
+  --color-sun: var(--sun);
+  --color-sun-hover: var(--sun-hover);
+  --color-card: var(--card);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-hover: var(--hover);
+  --color-navy: #1c2452; /* always dark: text on yellow */
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-geist-sans), Arial, Helvetica, sans-serif;
+  transition: background-color 0.2s, color 0.2s;
 }

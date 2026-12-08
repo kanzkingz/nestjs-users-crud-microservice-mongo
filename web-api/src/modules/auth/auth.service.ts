@@ -5,11 +5,12 @@ import { JWT_SCOPE, RMQ_USER_SERVICE, TCP_USER_SERVICE } from '../../constants'
 import {
   USER_GET_BY_ID,
   USER_REGISTER,
+  USER_UPDATE,
   USER_VALIDATE_LOGIN,
 } from '../../microservice.constants'
 import { UserInterface } from '../../interfaces/user.interface'
 import { sendToService } from '../../utils/send-to-service'
-import { LoginDto, RegisterDto } from './dto/auth.dto'
+import { LoginDto, RegisterDto, UpdateProfileDto } from './dto/auth.dto'
 
 export interface AuthResult {
   accessToken: string
@@ -50,5 +51,11 @@ export class AuthService {
   // GET -> TCP
   getById(id: string): Promise<UserInterface> {
     return sendToService<UserInterface>(this.tcpUserService, USER_GET_BY_ID, id)
+  }
+
+  /** Users can change only their own profile fields, never roles, status or password here. */
+  updateProfile(id: string, body: UpdateProfileDto): Promise<UserInterface> {
+    const { name, email, mobile, location, avatar } = body
+    return sendToService<UserInterface>(this.rmqUserService, USER_UPDATE, { id, name, email, mobile, location, avatar })
   }
 }

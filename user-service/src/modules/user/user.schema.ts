@@ -33,6 +33,16 @@ export class User {
   @Prop({ type: String, default: '', lowercase: true, trim: true })
   email?: string
 
+  @Prop({ type: String, default: '', trim: true })
+  mobile?: string
+
+  @Prop({ type: String, default: '', trim: true })
+  location?: string
+
+  /** Small data-URL image (resized in the browser). */
+  @Prop({ type: String, default: '' })
+  avatar?: string
+
   @Prop({
     type: [String],
     enum: ROLES,

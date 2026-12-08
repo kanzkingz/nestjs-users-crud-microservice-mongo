@@ -5,6 +5,7 @@ import {
   IsOptional,
   IsString,
   Matches,
+  ValidateIf,
   MaxLength,
   MinLength,
 } from 'class-validator'
@@ -45,4 +46,37 @@ export class RegisterDto {
   @IsOptional()
   @IsEmail()
   email?: string
+}
+
+export class UpdateProfileDto {
+  @ApiPropertyOptional({ example: 'John Doe' })
+  @IsOptional()
+  @IsString()
+  @MaxLength(100)
+  name?: string
+
+  @ApiPropertyOptional({ example: 'john@example.com', description: 'Empty string clears it' })
+  @IsOptional()
+  @ValidateIf((o: UpdateProfileDto) => o.email !== '')
+  @IsEmail()
+  email?: string
+
+  @ApiPropertyOptional({ example: '+66 81 234 5678' })
+  @IsOptional()
+  @ValidateIf((o: UpdateProfileDto) => o.mobile !== '')
+  @Matches(/^\+?[0-9 ()-]{6,20}$/, { message: 'mobile must be a phone number' })
+  mobile?: string
+
+  @ApiPropertyOptional({ example: 'Thailand' })
+  @IsOptional()
+  @IsString()
+  @MaxLength(100)
+  location?: string
+
+  @ApiPropertyOptional({ description: 'data:image/... URL, at most ~100 KB; empty string removes it' })
+  @IsOptional()
+  @ValidateIf((o: UpdateProfileDto) => o.avatar !== '')
+  @Matches(/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/, { message: 'avatar must be a PNG, JPEG or WebP data URL' })
+  @MaxLength(140_000)
+  avatar?: string
 }

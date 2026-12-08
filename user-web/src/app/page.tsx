@@ -2,12 +2,22 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
+import { BrandMark, BrandShell } from "@/components/brand-shell";
+import { MenuCard, ProfileCard, SettingsCard } from "@/components/profile";
 import { api, getToken, setToken, User } from "@/lib/api";
+import { TEXT, useApplyTheme, usePref } from "@/lib/prefs";
 
 export default function HomePage() {
   const router = useRouter();
   const [user, setUser] = useState<User | null>(null);
   const [error, setError] = useState("");
+  const [showProfile, setShowProfile] = useState(true);
+  const [showSettings, setShowSettings] = useState(true);
+  const [theme, setTheme] = usePref("theme");
+  const [lang, setLang] = usePref("lang");
+  const [notify, setNotify] = usePref("notify");
+  const t = TEXT[lang] ?? TEXT.en;
+  useApplyTheme(theme);
 
   useEffect(() => {
     if (!getToken()) {
@@ -31,41 +41,56 @@ export default function HomePage() {
     router.replace("/login");
   }
 
-  if (error) {
-    return <p className="m-auto p-6 text-red-600">Could not load your profile: {error}</p>;
-  }
-  if (!user) {
-    return <p className="m-auto p-6 opacity-70">Loading…</p>;
-  }
-
-  const rows: [string, string][] = [
-    ["Username", user.username],
-    ["Name", user.name || "—"],
-    ["Email", user.email || "—"],
-    ["Status", user.status],
-    ["Member since", user.createdAt ? new Date(user.createdAt).toLocaleDateString() : "—"],
-    ["Last sign-in", user.latestLogin ? new Date(user.latestLogin).toLocaleString() : "—"],
-  ];
-
   return (
-    <main className="mx-auto w-full max-w-lg flex-1 px-4 py-12">
-      <div className="mb-6 flex items-center justify-between">
-        <h1 className="text-2xl font-semibold">Hello, {user.name || user.username}</h1>
-        <button
-          onClick={logout}
-          className="rounded-md border border-black/15 px-3 py-1.5 text-sm hover:bg-black/5 dark:border-white/20 dark:hover:bg-white/10"
-        >
-          Sign out
-        </button>
-      </div>
-      <dl className="divide-y divide-black/10 rounded-xl border border-black/10 dark:divide-white/10 dark:border-white/15">
-        {rows.map(([label, value]) => (
-          <div key={label} className="flex justify-between gap-4 px-4 py-3 text-sm">
-            <dt className="opacity-70">{label}</dt>
-            <dd className="text-right font-medium">{value}</dd>
+    <BrandShell className="px-4 py-8 sm:px-10 sm:py-10">
+      <div lang={lang} className="relative">
+        <header className="mb-8 flex items-center justify-between">
+          <BrandMark size="sm" />
+        </header>
+        {error ? (
+          <p className="mx-auto w-fit rounded-xl bg-card px-6 py-4 text-red-600">
+            {t.loadError}: {error}
+          </p>
+        ) : !user ? (
+          <p className="py-24 text-center text-white/80">{t.loading}</p>
+        ) : (
+          <div className="mx-auto grid w-full max-w-6xl items-start gap-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,9fr)] lg:gap-12">
+            <div className="space-y-8">
+              <MenuCard
+                user={user}
+                t={t}
+                active={
+                  showProfile ? "profile" : showSettings ? "settings" : null
+                }
+                notify={notify}
+                onNotify={setNotify}
+                onProfile={() => setShowProfile(true)}
+                onSettings={() => setShowSettings((s) => !s)}
+                onLogout={logout}
+              />
+              {showSettings && (
+                <SettingsCard
+                  t={t}
+                  theme={theme}
+                  lang={lang}
+                  onTheme={setTheme}
+                  onLang={setLang}
+                  onClose={() => setShowSettings(false)}
+                />
+              )}
+            </div>
+            {showProfile && (
+              <ProfileCard
+                key={user._id}
+                user={user}
+                t={t}
+                onSaved={setUser}
+                onClose={() => setShowProfile(false)}
+              />
+            )}
           </div>
-        ))}
-      </dl>
-    </main>
+        )}
+      </div>
+    </BrandShell>
   );
 }

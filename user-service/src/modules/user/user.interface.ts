@@ -11,6 +11,9 @@ export interface UserUpdateBody {
   id: string
   name?: string
   email?: string
+  mobile?: string
+  location?: string
+  avatar?: string
   password?: string
   roles?: string[]
   status?: string
