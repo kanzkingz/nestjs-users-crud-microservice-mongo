@@ -31,22 +31,22 @@ dashboard-web (:3100) ──▶ dashboard-api (:4100) ──┘   write → Rabb
 
 ## 🚀 Quick start
 
-📋 **You need:** Node.js 20+, Docker (or your own MongoDB and RabbitMQ).
+📋 **You need:** Node.js 20+, pnpm (`corepack enable`), Docker (or your own MongoDB and RabbitMQ).
 
 ```bash
 # 1. Start MongoDB and RabbitMQ
 docker compose up -d mongodb
 docker compose --profile rabbitmq up -d rabbitmq
 
-# 2. Install everything (one shared node_modules at the root)
-npm install
+# 2. Install everything (pnpm workspace, one lockfile at the root)
+pnpm install
 
 # 3. Create the env files (first time only)
 for d in user-service web-api dashboard-api; do cp $d/.env.example $d/.env; done
 for d in user-web dashboard-web; do cp $d/.env.example $d/.env.local; done
 
 # 4. Run all five apps
-npm run dev
+pnpm dev
 ```
 
 Then open:
@@ -65,15 +65,15 @@ Run these from the project root.
 
 | Command | What it does |
 | --- | --- |
-| `npm install` | Install dependencies for every app |
-| `npm run dev` | Run all five apps in this terminal |
-| `npm run tabs` | Open one terminal tab per app (macOS) |
-| `npm run tabs:backend` | Tabs for the three NestJS apps only |
-| `npm run tabs:frontend` | Tabs for the two Next.js apps only |
-| `npm run build:all` | Build every app |
-| `npm run start:dev -w web-api` | Run one NestJS app |
-| `npm run dev -w user-web` | Run one Next.js app |
-| `npm install <pkg> -w user-web` | Add a package to one app |
+| `pnpm install` | Install dependencies for every app |
+| `pnpm dev` | Run all five apps in this terminal |
+| `pnpm tabs` | Open one terminal tab per app (macOS) |
+| `pnpm tabs:backend` | Tabs for the three NestJS apps only |
+| `pnpm tabs:frontend` | Tabs for the two Next.js apps only |
+| `pnpm build:all` | Build every app |
+| `pnpm --filter web-api start:dev` | Run one NestJS app |
+| `pnpm --filter user-web dev` | Run one Next.js app |
+| `pnpm --filter user-web add <pkg>` | Add a package to one app |
 
 **Start order** when running apps one by one: `user-service` first, then the APIs, then the frontends.
 
@@ -134,7 +134,7 @@ Errors travel back as `{ statusCode, message }`, and the gateways turn them into
 ## 📝 Tech notes
 
 - NestJS 11, Mongoose 8, Next.js 16, React 19, Tailwind 4.
-- npm workspaces: there is one `node_modules` and one `package-lock.json`, both at the root.
+- pnpm workspace: one `pnpm-lock.yaml` at the root; each app gets its own linked `node_modules`.
 - Each gateway signs its own JWT with its own secret, so a user-site token is rejected by the dashboard.
 - Passwords are hashed with `bcryptjs`.
 - RabbitMQ queues are `durable: true`, which RabbitMQ 4 requires.

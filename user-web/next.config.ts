@@ -7,7 +7,7 @@ const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
   turbopack: {
-    // monorepo root: deps are hoisted to ../node_modules (npm workspaces)
+    // monorepo root: pnpm keeps the real packages in ../node_modules/.pnpm
     root: path.join(__dirname, ".."),
     rules: {
       "*.css": {

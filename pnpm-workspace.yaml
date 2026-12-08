@@ -1,0 +1,6 @@
+packages:
+  - user-web
+  - dashboard-web
+  - web-api
+  - dashboard-api
+  - user-service

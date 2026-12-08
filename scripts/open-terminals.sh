@@ -18,8 +18,8 @@ FRONTEND=(user-web dashboard-web)
 
 dev_command() {
   case "$1" in
-    user-service | web-api | dashboard-api) echo "npm run start:dev" ;;
-    user-web | dashboard-web) echo "npm run dev" ;;
+    user-service | web-api | dashboard-api) echo "pnpm start:dev" ;;
+    user-web | dashboard-web) echo "pnpm dev" ;;
     *) return 1 ;;
   esac
 }
