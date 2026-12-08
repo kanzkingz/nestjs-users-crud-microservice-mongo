@@ -1,34 +1,24 @@
 "use client";
 
-import { useSyncExternalStore } from "react";
+import { Theme, useApplyTheme, useTheme } from "@/lib/prefs";
 import { Icon } from "./icons";
 
-function subscribe(onChange: () => void) {
-  const observer = new MutationObserver(onChange);
-  observer.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
-  return () => observer.disconnect();
-}
+const NEXT: Record<Theme, Theme> = { light: "dark", dark: "system", system: "light" };
+const ICON: Record<Theme, string> = { light: "sun", dark: "moon", system: "monitor" };
 
-const isDarkNow = () => document.documentElement.classList.contains("dark");
-
-/** Light/dark switch. The <html class="dark"> flag is the source of truth; the choice is saved to localStorage. */
+/** Cycles light → dark → system. The same setting is on the profile page's Settings card. */
 export function ThemeToggle() {
-  const dark = useSyncExternalStore(subscribe, isDarkNow, () => false);
-
-  function toggle() {
-    const next = !isDarkNow();
-    document.documentElement.classList.toggle("dark", next);
-    localStorage.setItem("theme", next ? "dark" : "light");
-  }
+  const [theme, setTheme] = useTheme();
+  useApplyTheme(theme);
 
   return (
     <button
-      onClick={toggle}
-      aria-label={dark ? "Switch to light theme" : "Switch to dark theme"}
-      title={dark ? "Light theme" : "Dark theme"}
-      className="grid size-10 place-items-center rounded-full text-muted transition hover:bg-track hover:text-fg"
+      onClick={() => setTheme(NEXT[theme])}
+      aria-label={`Theme: ${theme}. Switch to ${NEXT[theme]}`}
+      title={`Theme: ${theme}`}
+      className="grid size-10 place-items-center rounded-full text-muted transition hover:bg-hover hover:text-ink"
     >
-      <Icon name={dark ? "sun" : "moon"} className="size-5" />
+      <Icon name={ICON[theme]} className="size-5" />
     </button>
   );
 }

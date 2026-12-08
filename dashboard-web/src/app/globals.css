@@ -1,57 +1,74 @@
 @import "tailwindcss";
 
-/* Class-based dark mode: <html class="dark"> (set by the theme script / toggle). */
+/* Class-based dark mode: <html class="dark"> is set from the saved theme (light / dark / system). */
 @custom-variant dark (&:where(.dark, .dark *));
 
+/* Same palette as user-web, plus chart / status colors the dashboard needs. */
 :root {
-  --bg: #f3f5f9;
+  --cream: #fffdf7; /* page background */
+  --cream-2: #fdf3d6; /* background wedges */
+  --shade: #cdc7a8; /* curled shadow under the panel */
+  --brand: #36459a; /* blue panel */
+  --sun: #fde695; /* yellow accent: icons, primary buttons */
+  --sun-hover: #ffeeaa;
   --card: #ffffff;
-  --line: #e7eaf0;
-  --fg: #2b3245;
-  --muted: #8a93a6;
-  --track: #e9edf3;
-  --brand: #1ec27c;
-  --accent: #2f8bff;
-  --warn: #f5b83d;
-  --danger: #f2614c;
-  --shadow: 0 2px 10px rgb(30 40 70 / 0.05);
-  color-scheme: light;
+  --ink: #1c2452; /* text on cards / on yellow */
+  --muted: #6b7394;
+  --line: rgb(28 36 82 / 0.09);
+  --hover: #f3f4fa;
+  --track: #e6e8f2; /* empty chart bars / rings */
+  --accent: #36459a; /* links, active tab, line chart */
+  --gold: #d4a017; /* second chart series, "good" values */
+  --warn: #f2994a;
+  --danger: #e5533d;
+  --shadow: 0 4px 18px rgb(28 36 82 / 0.08);
 }
 
 .dark {
-  --bg: #0e1320;
-  --card: #161c2b;
-  --line: #242c3e;
-  --fg: #e6e9f0;
-  --muted: #8b95a9;
-  --track: #263046;
-  --brand: #2bd48c;
-  --accent: #4d9bff;
-  --shadow: 0 2px 10px rgb(0 0 0 / 0.3);
+  --cream: #11142a;
+  --cream-2: #191d3a;
+  --shade: rgb(0 0 0 / 0.45);
+  --brand: #27326f;
+  --card: #1b2142;
+  --ink: #e8eaf6;
+  --muted: #9aa1c4;
+  --line: rgb(255 255 255 / 0.1);
+  --hover: rgb(255 255 255 / 0.06);
+  --track: rgb(255 255 255 / 0.1);
+  --accent: #a3aef7;
+  --gold: #fde695;
+  --shadow: 0 4px 18px rgb(0 0 0 / 0.35);
   color-scheme: dark;
 }
 
 @theme inline {
-  --color-background: var(--bg);
-  --color-foreground: var(--fg);
-  --color-bg: var(--bg);
-  --color-card: var(--card);
-  --color-line: var(--line);
-  --color-fg: var(--fg);
-  --color-muted: var(--muted);
-  --color-track: var(--track);
+  --color-background: var(--cream);
+  --color-foreground: var(--ink);
+  --color-cream: var(--cream);
+  --color-cream-2: var(--cream-2);
+  --color-shade: var(--shade);
   --color-brand: var(--brand);
+  --color-sun: var(--sun);
+  --color-sun-hover: var(--sun-hover);
+  --color-card: var(--card);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-hover: var(--hover);
+  --color-track: var(--track);
   --color-accent: var(--accent);
+  --color-gold: var(--gold);
   --color-warn: var(--warn);
   --color-danger: var(--danger);
+  --color-navy: #1c2452; /* always dark: text on yellow */
   --shadow-card: var(--shadow);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
 }
 
 body {
-  background: var(--bg);
-  color: var(--fg);
+  background: var(--cream);
+  color: var(--ink);
   font-family: var(--font-geist-sans), Arial, Helvetica, sans-serif;
   transition: background-color 0.2s, color 0.2s;
 }

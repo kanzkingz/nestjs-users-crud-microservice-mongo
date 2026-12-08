@@ -6,7 +6,7 @@ import { useAuth } from "@/components/auth-provider";
 import { api, Paginated, User } from "@/lib/api";
 import { BarChart, Gauge, LineChart, Ring } from "./charts";
 import { Icon } from "./icons";
-import { Avatar } from "./topbar";
+import { Avatar } from "./profile";
 
 const MONTHS = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"];
 const DAY = 86_400_000;
@@ -72,7 +72,7 @@ export function DashboardHome() {
   const since = (iso?: string) => (iso ? now - new Date(iso).getTime() : Infinity);
   const buckets = [
     { label: "24 hours", color: "bg-accent", n: recent.filter((u) => since(u.latestLogin) < DAY).length },
-    { label: "7 days", color: "bg-brand", n: recent.filter((u) => since(u.latestLogin) >= DAY && since(u.latestLogin) < 7 * DAY).length },
+    { label: "7 days", color: "bg-gold", n: recent.filter((u) => since(u.latestLogin) >= DAY && since(u.latestLogin) < 7 * DAY).length },
     { label: "Older", color: "bg-warn", n: recent.filter((u) => since(u.latestLogin) >= 7 * DAY && u.latestLogin).length },
     { label: "Never", color: "bg-danger", n: recent.filter((u) => !u.latestLogin).length },
   ];
@@ -85,7 +85,7 @@ export function DashboardHome() {
           <p className="text-5xl font-light tabular-nums">{total.toLocaleString()}</p>
         </div>
         <p className="mt-2 text-sm text-muted">
-          <span className="font-semibold text-brand">+{thisMonth}</span> joined this month
+          <span className="font-semibold text-gold">+{thisMonth}</span> joined this month
         </p>
         <div className="-mx-6 mt-6 px-0">
           <LineChart values={growth} labels={labels} />
@@ -98,7 +98,7 @@ export function DashboardHome() {
           <Metric label="This year" value={`+${yearSignups.toLocaleString()}`} accent />
           <div className="ml-auto flex gap-5 text-sm text-muted">
             <Legend dot="border-track">Earlier</Legend>
-            <Legend dot="border-brand">Last 6 months</Legend>
+            <Legend dot="border-gold">Last 6 months</Legend>
           </div>
         </div>
         <div className="mt-6">
@@ -108,11 +108,11 @@ export function DashboardHome() {
 
       <Card title="Account health">
         <Gauge value={activeRate}>
-          <span className="grid size-14 place-items-center rounded-full bg-brand text-2xl text-white shadow-lg shadow-brand/40">
+          <span className="grid size-14 place-items-center rounded-full bg-gold text-2xl text-navy shadow-lg shadow-gold/40">
             {activeRate >= 0.7 ? "☺" : "☹"}
           </span>
         </Gauge>
-        <p className={`-mt-6 text-center text-2xl font-semibold ${activeRate >= 0.7 ? "text-brand" : "text-warn"}`}>{mood}</p>
+        <p className={`-mt-6 text-center text-2xl font-semibold ${activeRate >= 0.7 ? "text-gold" : "text-warn"}`}>{mood}</p>
         <div className="mt-4 flex items-center justify-center gap-2">
           <span className="text-5xl font-light tabular-nums">{Math.round(activeRate * 100)}</span>
           <span className="self-start pt-1 text-xl">%</span>
@@ -128,7 +128,7 @@ export function DashboardHome() {
         <ul className="relative space-y-6 before:absolute before:top-6 before:bottom-6 before:left-6 before:w-px before:bg-line">
           {recent.slice(0, 6).map((u) => (
             <li key={u._id} className="relative flex gap-4">
-              <Avatar name={u.name || u.username} className="size-12 text-base ring-4 ring-card" />
+              <Avatar user={u} className="size-12 text-base ring-4 ring-card" />
               <div className="min-w-0 flex-1">
                 <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
                   <p className="font-medium">{u.name || u.username}</p>
@@ -138,7 +138,7 @@ export function DashboardHome() {
                   @{u.username} · joined {ago(u.createdAt, now)} as{" "}
                   <span className="text-accent">{u.roles.join(", ")}</span>
                 </p>
-                <p className="mt-1 truncate text-sm text-fg/70">
+                <p className="mt-1 truncate text-sm text-ink/70">
                   {u.email ?? "No email"} · last login {u.latestLogin ? ago(u.latestLogin, now) : "never"}
                 </p>
               </div>
@@ -163,14 +163,14 @@ export function DashboardHome() {
 
       <Card title="Roles">
         {admins === null ? (
-          <Ring value={1} color="var(--brand)">
+          <Ring value={1} color="var(--gold)">
             <div>
               <p className="text-4xl font-light tabular-nums">{compact(plainUsers)}</p>
               <p className="text-sm text-muted">Members</p>
             </div>
           </Ring>
         ) : (
-          <Ring value={plainUsers + admins ? plainUsers / (plainUsers + admins) : 0} color="var(--brand)">
+          <Ring value={plainUsers + admins ? plainUsers / (plainUsers + admins) : 0} color="var(--gold)">
             <div>
               <p className="text-4xl font-light tabular-nums">{compact(plainUsers + admins)}</p>
               <p className="text-sm text-muted">People</p>
@@ -178,7 +178,7 @@ export function DashboardHome() {
           </Ring>
         )}
         <div className="mt-6 flex justify-between text-sm">
-          <Legend dot="border-brand">Users: <b className="font-semibold">{compact(plainUsers)}</b></Legend>
+          <Legend dot="border-gold">Users: <b className="font-semibold">{compact(plainUsers)}</b></Legend>
           {admins !== null && <Legend dot="border-track">Admins: <b className="font-semibold">{compact(admins)}</b></Legend>}
         </div>
       </Card>
@@ -243,8 +243,8 @@ function Card({ title, action, className = "", children }: { title: string; acti
 function Metric({ label, value, accent }: { label: string; value: string; accent?: boolean }) {
   return (
     <div>
-      <p className={`text-sm ${accent ? "text-brand" : "text-muted"}`}>{label}</p>
-      <p className={`mt-1 text-4xl font-light tabular-nums ${accent ? "text-brand" : ""}`}>{value}</p>
+      <p className={`text-sm ${accent ? "text-gold" : "text-muted"}`}>{label}</p>
+      <p className={`mt-1 text-4xl font-light tabular-nums ${accent ? "text-gold" : ""}`}>{value}</p>
     </div>
   );
 }
@@ -261,7 +261,7 @@ function Legend({ dot, children }: { dot: string; children: ReactNode }) {
 function StatusBadge({ status }: { status: string }) {
   const ok = status === "active";
   return (
-    <span className={`rounded-full px-2 py-0.5 text-xs ${ok ? "bg-brand/15 text-brand" : "bg-danger/15 text-danger"}`}>
+    <span className={`rounded-full px-2 py-0.5 text-xs ${ok ? "bg-gold/15 text-gold" : "bg-danger/15 text-danger"}`}>
       {status}
     </span>
   );

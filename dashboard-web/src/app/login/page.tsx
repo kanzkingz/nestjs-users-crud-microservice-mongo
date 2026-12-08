@@ -1,9 +1,11 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { FormEvent, useState } from "react";
+import { FormEvent, ReactNode, useState } from "react";
+import { BrandMark, BrandShell, LockIcon, primaryButton } from "@/components/brand-shell";
 import { api, AuthResult, setToken } from "@/lib/api";
 
+/** Same look as user-web's login, for admins and super admins. */
 export default function LoginPage() {
   const router = useRouter();
   const [error, setError] = useState("");
@@ -28,40 +30,56 @@ export default function LoginPage() {
     }
   }
 
-  const input =
-    "w-full rounded-md border border-line bg-transparent px-3 py-2 outline-none focus:border-blue-600";
-
   return (
-    <main className="flex flex-1 items-center justify-center px-4 py-12">
-      <form
-        onSubmit={onSubmit}
-        className="w-full max-w-sm space-y-4 rounded-2xl bg-card p-6 shadow-card"
-      >
-        <div>
-          <h1 className="text-xl font-semibold">Dashboard sign-in</h1>
-          <p className="text-sm opacity-70">For admins and super admins</p>
+    <BrandShell className="grid md:min-h-[560px] md:grid-cols-2">
+      <div className="relative flex flex-col items-center justify-center gap-6 px-8 pt-12 pb-4 md:py-12">
+        <BrandMark />
+        <p className="hidden max-w-xs text-center text-sm text-white/70 md:block">Admin dashboard · for admins and super admins</p>
+      </div>
+
+      <span aria-hidden className="absolute top-1/2 left-1/2 hidden h-3/5 w-[3px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-white/90 md:block" />
+
+      <form onSubmit={onSubmit} className="relative flex flex-col items-center justify-center px-8 py-12">
+        <div className="w-full max-w-xs space-y-4">
+          <div className="flex flex-col items-center gap-3 pb-2">
+            <LockIcon className="h-16 text-sun" />
+            <h1 className="text-2xl font-bold tracking-wide uppercase">Admin login</h1>
+          </div>
+
+          <Field name="username" placeholder="username" autoComplete="username" required icon={<UserGlyph />} />
+          <Field name="password" type="password" placeholder="password" autoComplete="current-password" required icon={<LockIcon className="h-5" />} />
+
+          {error && (
+            <p role="alert" className="rounded-xl bg-red-500/20 px-4 py-2 text-sm text-red-100 ring-1 ring-red-300/40">
+              {error}
+            </p>
+          )}
+
+          <div className="flex justify-center pt-1">
+            <button type="submit" disabled={loading} className={`min-w-44 text-xl ${primaryButton}`}>
+              {loading ? "Please wait…" : "Login"}
+            </button>
+          </div>
         </div>
-        <label className="block space-y-1 text-sm">
-          <span className="font-medium">Username</span>
-          <input name="username" autoComplete="username" required className={input} />
-        </label>
-        <label className="block space-y-1 text-sm">
-          <span className="font-medium">Password</span>
-          <input name="password" type="password" autoComplete="current-password" required className={input} />
-        </label>
-        {error && (
-          <p role="alert" className="rounded-md bg-red-50 px-3 py-2 text-sm text-red-700 dark:bg-red-950 dark:text-red-300">
-            {error}
-          </p>
-        )}
-        <button
-          type="submit"
-          disabled={loading}
-          className="w-full rounded-md bg-blue-600 px-4 py-2 font-medium text-white hover:bg-blue-700 disabled:opacity-60"
-        >
-          {loading ? "Signing in…" : "Sign in"}
-        </button>
       </form>
-    </main>
+    </BrandShell>
+  );
+}
+
+function Field({ icon, ...props }: { icon: ReactNode } & React.InputHTMLAttributes<HTMLInputElement>) {
+  return (
+    <label className="flex items-center gap-3 rounded-xl bg-card px-5 py-3 text-ink shadow-md ring-sun transition focus-within:ring-4">
+      <input {...props} aria-label={props.placeholder} className="min-w-0 flex-1 bg-transparent text-center text-lg outline-none placeholder:text-muted" />
+      <span className="shrink-0">{icon}</span>
+    </label>
+  );
+}
+
+function UserGlyph() {
+  return (
+    <svg viewBox="0 0 24 24" className="size-5" fill="currentColor" aria-hidden>
+      <circle cx="12" cy="7.5" r="4.5" />
+      <path d="M3 21a9 9 0 0 1 18 0z" />
+    </svg>
   );
 }

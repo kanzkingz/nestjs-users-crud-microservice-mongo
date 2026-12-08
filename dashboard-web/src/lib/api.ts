@@ -53,10 +53,14 @@ export interface User {
   username: string;
   name?: string;
   email?: string;
+  mobile?: string;
+  location?: string;
+  avatar?: string;
   roles: string[];
   status: string;
   latestLogin?: string;
   createdAt?: string;
+  updatedAt?: string;
 }
 
 export interface AuthResult {

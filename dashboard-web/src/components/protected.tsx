@@ -14,13 +14,13 @@ export function Protected({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const { state, error } = useAuthContext();
 
-  if (error) return <p className="text-red-600">{error}</p>;
-  if (!state) return <p className="opacity-70">Loading…</p>;
+  if (error) return <p className="text-danger">{error}</p>;
+  if (!state) return <p className="text-muted">Loading…</p>;
   if (!menuPaths(state.menus).includes(pathname)) {
     return (
       <div className="rounded-2xl bg-card p-6 shadow-card">
         <h1 className="text-lg font-semibold">No access</h1>
-        <p className="mt-1 text-sm opacity-70">Your role can&apos;t open this page.</p>
+        <p className="mt-1 text-sm text-muted">Your role can&apos;t open this page.</p>
       </div>
     );
   }

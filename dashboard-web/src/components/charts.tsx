@@ -48,7 +48,7 @@ export function BarChart({ values, labels, highlightFrom }: { values: number[]; 
             <div key={i} className="group relative flex h-full flex-1 items-end justify-center">
               <div
                 title={`${labels[i]}: ${v}`}
-                className={`w-1.5 rounded-full transition-all group-hover:w-2.5 ${i >= highlightFrom ? "bg-brand" : "bg-track"}`}
+                className={`w-1.5 rounded-full transition-all group-hover:w-2.5 ${i >= highlightFrom ? "bg-gold" : "bg-track"}`}
                 style={{ height: `${Math.max(3, (v / max) * 100)}%` }}
               />
             </div>
@@ -56,7 +56,7 @@ export function BarChart({ values, labels, highlightFrom }: { values: number[]; 
         </div>
         <div className="mt-3 flex justify-between gap-2 text-xs">
           {labels.map((l, i) => (
-            <span key={i} className={`flex-1 text-center ${i >= highlightFrom ? "text-brand" : "text-muted"}`}>
+            <span key={i} className={`flex-1 text-center ${i >= highlightFrom ? "text-gold" : "text-muted"}`}>
               {l}
             </span>
           ))}
@@ -80,8 +80,8 @@ export function Gauge({ value, children }: { value: number; children?: React.Rea
     <div className="relative mx-auto aspect-square w-48">
       <svg viewBox="0 0 200 200" className="size-full -rotate-[0deg]">
         <circle cx={100} cy={100} r={r} fill="none" stroke="var(--track)" strokeWidth={6} strokeLinecap="round" strokeDasharray={`${arc} ${c}`} transform="rotate(150 100 100)" />
-        <circle cx={100} cy={100} r={r} fill="none" stroke="var(--brand)" strokeWidth={6} strokeLinecap="round" strokeDasharray={`${arc * v} ${c}`} transform="rotate(150 100 100)" className="transition-all duration-700" />
-        <circle cx={100 + r * Math.cos(angle)} cy={100 + r * Math.sin(angle)} r={6} fill="var(--card)" stroke="var(--brand)" strokeWidth={3} />
+        <circle cx={100} cy={100} r={r} fill="none" stroke="var(--gold)" strokeWidth={6} strokeLinecap="round" strokeDasharray={`${arc * v} ${c}`} transform="rotate(150 100 100)" className="transition-all duration-700" />
+        <circle cx={100 + r * Math.cos(angle)} cy={100 + r * Math.sin(angle)} r={6} fill="var(--card)" stroke="var(--gold)" strokeWidth={3} />
       </svg>
       <div className="absolute inset-0 grid place-items-center">{children}</div>
     </div>

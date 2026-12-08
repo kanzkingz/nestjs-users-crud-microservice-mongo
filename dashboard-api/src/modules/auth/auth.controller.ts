@@ -1,4 +1,4 @@
-import { Body, Controller, Get, HttpCode, HttpStatus, Post, UseGuards } from '@nestjs/common'
+import { Body, Controller, Get, HttpCode, HttpStatus, Patch, Post, UseGuards } from '@nestjs/common'
 import { ApiBearerAuth, ApiOkResponse, ApiTags, ApiUnauthorizedResponse } from '@nestjs/swagger'
 import { CurrentUser } from '../../decorators/current-user.decorator'
 import { UserInterface } from '../../interfaces/user.interface'
@@ -6,6 +6,7 @@ import { MenuItem } from '../menu/menu.constants'
 import { MenuService } from '../menu/menu.service'
 import { AuthResult, AuthService } from './auth.service'
 import { LoginDto } from './dto/login.dto'
+import { UpdateProfileDto } from './dto/update-profile.dto'
 import { JwtAuthGuard } from './jwt-auth.guard'
 
 @ApiTags('Authentication')
@@ -29,5 +30,13 @@ export class AuthController {
   @ApiBearerAuth()
   me(@CurrentUser() user: UserInterface): { user: UserInterface; menus: MenuItem[] } {
     return { user, menus: this.menuService.getMenusByRoles(user.roles) }
+  }
+
+  @Patch('/me')
+  @UseGuards(JwtAuthGuard)
+  @ApiBearerAuth()
+  @ApiOkResponse({ description: 'Profile updated' })
+  updateMe(@CurrentUser() user: UserInterface, @Body() body: UpdateProfileDto): Promise<UserInterface> {
+    return this.authService.updateProfile(user._id, body)
   }
 }

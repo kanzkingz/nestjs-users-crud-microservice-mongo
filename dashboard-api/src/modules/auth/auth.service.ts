@@ -7,12 +7,13 @@ import {
   RMQ_USER_SERVICE,
   TCP_USER_SERVICE,
 } from '../../constants'
-import { USER_GET_BY_ID, USER_VALIDATE_LOGIN } from '../../microservice.constants'
+import { USER_GET_BY_ID, USER_UPDATE, USER_VALIDATE_LOGIN } from '../../microservice.constants'
 import { UserInterface } from '../../interfaces/user.interface'
 import { sendToService } from '../../utils/send-to-service'
 import { MenuItem } from '../menu/menu.constants'
 import { MenuService } from '../menu/menu.service'
 import { LoginDto } from './dto/login.dto'
+import { UpdateProfileDto } from './dto/update-profile.dto'
 
 export interface AuthResult {
   accessToken: string
@@ -46,5 +47,11 @@ export class AuthService {
   // GET -> TCP
   getById(id: string): Promise<UserInterface> {
     return sendToService<UserInterface>(this.tcpUserService, USER_GET_BY_ID, id)
+  }
+
+  /** Own profile fields and password only: roles and status stay with /users. */
+  updateProfile(id: string, body: UpdateProfileDto): Promise<UserInterface> {
+    const { name, email, mobile, location, avatar, password } = body
+    return sendToService<UserInterface>(this.rmqUserService, USER_UPDATE, { id, name, email, mobile, location, avatar, password })
   }
 }

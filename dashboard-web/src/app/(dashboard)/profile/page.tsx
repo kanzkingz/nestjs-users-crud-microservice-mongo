@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { ProfileForm } from "@/components/profile-form";
+import { ProfileView } from "@/components/profile-view";
 import { Protected } from "@/components/protected";
 
 export const metadata: Metadata = { title: "My profile" };
@@ -7,7 +7,7 @@ export const metadata: Metadata = { title: "My profile" };
 export default function ProfilePage() {
   return (
     <Protected>
-      <ProfileForm />
+      <ProfileView />
     </Protected>
   );
 }

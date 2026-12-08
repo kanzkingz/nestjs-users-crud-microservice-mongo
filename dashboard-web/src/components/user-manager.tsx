@@ -3,6 +3,8 @@
 import { FormEvent, useEffect, useState } from "react";
 import { api, Paginated, ROLES, STATUSES, User } from "@/lib/api";
 import { useAuth } from "./auth-provider";
+import { ghostButton, inputBox, smallButton } from "./brand-shell";
+import { Avatar } from "./profile";
 
 const LIMIT = 10;
 
@@ -56,9 +58,9 @@ export function UserManager({ title, role }: { title: string; role: string }) {
         <h1 className="text-2xl font-semibold">{title}</h1>
         <button
           onClick={() => setEditing("new")}
-          className="rounded-md bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700"
+          className={smallButton}
         >
-          New {role === "admin" ? "admin" : "user"}
+          + New {role === "admin" ? "admin" : "user"}
         </button>
       </div>
 
@@ -71,7 +73,7 @@ export function UserManager({ title, role }: { title: string; role: string }) {
             setPage(1);
             setSearch(e.target.value);
           }}
-          className="min-w-0 flex-1 rounded-md border border-line bg-transparent px-3 py-2 text-sm"
+          className={`min-w-0 flex-1 text-sm ${inputBox}`}
         />
         <select
           value={status}
@@ -79,7 +81,7 @@ export function UserManager({ title, role }: { title: string; role: string }) {
             setPage(1);
             setStatus(e.target.value);
           }}
-          className="rounded-md border border-line bg-transparent px-3 py-2 text-sm"
+          className={`w-auto text-sm ${inputBox}`}
         >
           <option value="">All statuses</option>
           {STATUSES.map((s) => (
@@ -90,43 +92,48 @@ export function UserManager({ title, role }: { title: string; role: string }) {
         </select>
       </div>
 
-      {error && <p className="text-sm text-red-600">{error}</p>}
+      {error && <p className="text-sm text-danger">{error}</p>}
 
       <div className="overflow-x-auto rounded-2xl bg-card shadow-card">
         <table className="w-full text-left text-sm">
-          <thead className="bg-track/50">
+          <thead className="border-b border-line text-muted">
             <tr>
               {["Username", "Name", "Email", "Roles", "Status", ""].map((h) => (
-                <th key={h} className="px-3 py-2 font-medium whitespace-nowrap">
+                <th key={h} className="px-4 py-3 font-medium whitespace-nowrap">
                   {h}
                 </th>
               ))}
             </tr>
           </thead>
-          <tbody className="divide-y divide-black/10 dark:divide-white/10">
+          <tbody className="divide-y divide-line">
             {data?.items.map((u) => (
-              <tr key={u._id}>
-                <td className="px-3 py-2 font-medium">{u.username}</td>
-                <td className="px-3 py-2">{u.name || "—"}</td>
-                <td className="px-3 py-2">{u.email || "—"}</td>
-                <td className="px-3 py-2">{u.roles.join(", ")}</td>
-                <td className="px-3 py-2">
+              <tr key={u._id} className="transition hover:bg-hover">
+                <td className="px-4 py-3 font-medium">
+                  <span className="flex items-center gap-3">
+                    <Avatar user={u} className="size-8 text-xs" />
+                    {u.username}
+                  </span>
+                </td>
+                <td className="px-4 py-3">{u.name || "—"}</td>
+                <td className="px-4 py-3">{u.email || "—"}</td>
+                <td className="px-4 py-3">{u.roles.join(", ")}</td>
+                <td className="px-4 py-3">
                   <span
                     className={
                       u.status === "active"
-                        ? "rounded bg-green-100 px-2 py-0.5 text-green-800 dark:bg-green-950 dark:text-green-300"
-                        : "rounded bg-red-100 px-2 py-0.5 text-red-800 dark:bg-red-950 dark:text-red-300"
+                        ? "rounded-full bg-gold/15 px-2.5 py-0.5 text-xs font-medium text-gold"
+                        : "rounded-full bg-danger/15 px-2.5 py-0.5 text-xs font-medium text-danger"
                     }
                   >
                     {u.status}
                   </span>
                 </td>
-                <td className="px-3 py-2 text-right whitespace-nowrap">
-                  <button onClick={() => setEditing(u)} className="text-blue-600 hover:underline">
+                <td className="px-4 py-3 text-right whitespace-nowrap">
+                  <button onClick={() => setEditing(u)} className="text-accent hover:underline">
                     Edit
                   </button>
                   {u._id !== me._id && (
-                    <button onClick={() => remove(u)} className="ml-3 text-red-600 hover:underline">
+                    <button onClick={() => remove(u)} className="ml-3 text-danger hover:underline">
                       Delete
                     </button>
                   )}
@@ -135,7 +142,7 @@ export function UserManager({ title, role }: { title: string; role: string }) {
             ))}
             {data && data.items.length === 0 && (
               <tr>
-                <td colSpan={6} className="px-3 py-6 text-center opacity-60">
+                <td colSpan={6} className="px-4 py-8 text-center text-muted">
                   No users found
                 </td>
               </tr>
@@ -145,12 +152,12 @@ export function UserManager({ title, role }: { title: string; role: string }) {
       </div>
 
       <div className="flex items-center justify-between text-sm">
-        <span className="opacity-70">{data ? `${data.total} total` : "Loading…"}</span>
+        <span className="text-muted">{data ? `${data.total} total` : "Loading…"}</span>
         <div className="flex items-center gap-2">
           <button
             disabled={page <= 1}
             onClick={() => setPage((p) => p - 1)}
-            className="rounded-md border border-line px-3 py-1 disabled:opacity-40"
+            className={ghostButton}
           >
             Previous
           </button>
@@ -160,7 +167,7 @@ export function UserManager({ title, role }: { title: string; role: string }) {
           <button
             disabled={page >= totalPages}
             onClick={() => setPage((p) => p + 1)}
-            className="rounded-md border border-line px-3 py-1 disabled:opacity-40"
+            className={ghostButton}
           >
             Next
           </button>
@@ -236,21 +243,20 @@ function UserFormModal({
     }
   }
 
-  const input =
-    "w-full rounded-md border border-line bg-transparent px-3 py-2";
+  const input = inputBox;
 
   return (
     <div
       role="dialog"
       aria-modal="true"
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-navy/50 p-4 backdrop-blur-sm"
       onClick={(e) => e.target === e.currentTarget && onClose()}
     >
       <form
         onSubmit={onSubmit}
-        className="max-h-full w-full max-w-md space-y-3 overflow-y-auto rounded-2xl bg-card p-6 text-sm shadow-xl"
+        className="max-h-full w-full max-w-md space-y-3 overflow-y-auto rounded-2xl bg-card p-6 text-sm text-ink shadow-2xl"
       >
-        <h2 className="text-lg font-semibold">{isNew ? "New user" : `Edit ${user.username}`}</h2>
+        <h2 className="border-b border-line pb-3 text-xl font-medium">{isNew ? "New user" : `Edit ${user.username}`}</h2>
         {isNew && (
           <label className="block space-y-1">
             <span className="font-medium">Username</span>
@@ -296,6 +302,7 @@ function UserFormModal({
                 <label key={r} className="flex items-center gap-1.5">
                   <input
                     type="checkbox"
+                    className="accent-brand dark:accent-sun"
                     name="roles"
                     value={r}
                     defaultChecked={(user?.roles ?? [defaultRole]).includes(r)}
@@ -306,19 +313,19 @@ function UserFormModal({
             </div>
           </fieldset>
         )}
-        {error && <p className="text-red-600">{error}</p>}
+        {error && <p className="text-danger">{error}</p>}
         <div className="flex justify-end gap-2 pt-2">
           <button
             type="button"
             onClick={onClose}
-            className="rounded-md border border-line px-4 py-2"
+            className={ghostButton}
           >
             Cancel
           </button>
           <button
             type="submit"
             disabled={saving}
-            className="rounded-md bg-blue-600 px-4 py-2 font-medium text-white hover:bg-blue-700 disabled:opacity-60"
+            className={smallButton}
           >
             {saving ? "Saving…" : "Save"}
           </button>

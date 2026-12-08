@@ -64,7 +64,6 @@ export class UserService {
     const [items, total] = await Promise.all([
       this.userModel
         .find(filter)
-        .select('-avatar') // keep list payloads small
         .sort({ createdAt: -1 })
         .skip((page - 1) * limit)
         .limit(limit)
