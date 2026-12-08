@@ -18,7 +18,10 @@ export async function sendToService<T>(
     if (error instanceof TimeoutError) {
       throw new HttpException('SERVICE_TIMEOUT', HttpStatus.GATEWAY_TIMEOUT)
     }
-    const err = error?.error ?? error
+    // RPC errors arrive as { error: { statusCode, message } } or as the payload itself
+    const err = ((error as { error?: unknown } | undefined)?.error ?? error) as
+      | { statusCode?: unknown; message?: unknown }
+      | undefined
     const status =
       typeof err?.statusCode === 'number' ? err.statusCode : HttpStatus.SERVICE_UNAVAILABLE
     const message =

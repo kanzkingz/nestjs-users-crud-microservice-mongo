@@ -87,10 +87,11 @@ export class UserService {
       })
       return this.getById(user._id.toString())
     } catch (error) {
-      if (error?.code === 11000) {
+      const err = error as { code?: number; message?: string } | undefined
+      if (err?.code === 11000) {
         throw rpcError(HttpStatus.CONFLICT, USERNAME_ALREADY_EXISTS)
       }
-      throw rpcError(HttpStatus.BAD_REQUEST, error?.message)
+      throw rpcError(HttpStatus.BAD_REQUEST, err?.message)
     }
   }
 
@@ -111,7 +112,7 @@ export class UserService {
     try {
       await this.userModel.updateOne({ _id: id }, { $set: update }, { runValidators: true })
     } catch (error) {
-      throw rpcError(HttpStatus.BAD_REQUEST, error?.message)
+      throw rpcError(HttpStatus.BAD_REQUEST, (error as Error | undefined)?.message)
     }
     return this.getById(id)
   }
