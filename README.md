@@ -1,202 +1,131 @@
-# CRUD-users-nestjs-microservice
+# CRUD Users · NestJS Microservices
 
-User management built as NestJS microservices with two Next.js frontends.
-The backend follows the structure of the `huaysom` project: one folder per service,
-`constants.ts` + `microservice.constants.ts` + `microservice.providers.ts`,
-`user.<module>.<method>` message patterns, and gateways that call `user-service` through `ClientProxy`.
+User management with **NestJS microservices**, **MongoDB**, **RabbitMQ** and two **Next.js** frontends:
+a user site and an admin dashboard.
 
 ```
-user-web (Next.js :3000) ──HTTP──▶ web-api (:4000) ───────┐
-                                                           ├─ GET  ──TCP (:4003)──▶ user-service ──▶ MongoDB
-dashboard-web (Next.js :3100) ─HTTP─▶ dashboard-api (:4100)┘  POST/PATCH/DELETE ──RabbitMQ──▶ (Mongoose)
+user-web      (:3000) ──▶ web-api       (:4000) ──┐   GET   → TCP (:4003)
+                                                  ├──▶ user-service ──▶ MongoDB
+dashboard-web (:3100) ──▶ dashboard-api (:4100) ──┘   write → RabbitMQ
 ```
 
-| Folder | What it is | Port |
+| Folder | What it does | URL |
 | --- | --- | --- |
-| `user-service` | Microservice that owns the `users` collection (Mongoose). Serves both the user side and the admin side. | HTTP 3003 (health), TCP 4003, RMQ queue |
-| `web-api` | User-side gateway: register, login, me | 4000 (`/docs` = Swagger) |
-| `dashboard-api` | Admin-side gateway: login, CRUD users, menu by role | 4100 (`/docs` = Swagger) |
-| `user-web` | Next.js user site: register, sign in, profile | 3000 |
-| `dashboard-web` | Next.js admin dashboard: role-based sidebar, users, admins, profile | 3100 |
-
-## Transport rule: GET → TCP, POST → RMQ
-
-The gateways hold two clients for the same service (`TCP_USER_SERVICE`, `RMQ_USER_SERVICE`).
-`user-service` binds each handler to one transport with `@MessagePattern(pattern, Transport.TCP | Transport.RMQ)`.
-
-| Pattern | Transport | Used by |
-| --- | --- | --- |
-| `user.user.getById`, `user.user.getByUsername`, `user.user.find` | TCP | `GET /authentication/me`, `GET /users`, `GET /users/:id` |
-| `user.user.register`, `user.auth.validateLogin` | RMQ | `POST /authentication/register`, `POST /authentication/login` |
-| `user.user.create`, `user.user.update`, `user.user.delete` | RMQ | `POST /users`, `PATCH /users/:id`, `DELETE /users/:id` |
-
-Errors cross the boundary as `{ statusCode, message }` (`RpcException`) and the gateways turn them back into HTTP errors (`utils/send-to-service.ts`).
-
-## Roles
-
-Roles are `user`, `admin`, `superAdmin` (same names as huaysom).
-
-- **user-web** sign-in: any active account (`user`, `admin` or `superAdmin`).
-- **dashboard** sign-in: only `admin` or `superAdmin`.
-- `admin` can manage plain users only, and can only assign the `user` role.
-- `superAdmin` can manage everyone and assign any role.
-- Nobody can delete themselves or change their own roles or status.
-
-The menu lives in `dashboard-api/src/modules/menu/menu.constants.ts`. `GET /menus` (and the login / `me` responses)
-return only the items the user's roles allow, and `dashboard-web` builds its sidebar from that and blocks pages outside it.
-
-| Role | Menu |
-| --- | --- |
-| admin | Dashboard, Member › Users, My profile |
-| superAdmin | Dashboard, Member › Users, Member › Admins, My profile |
-
-## Getting started
-
-### Prerequisites
-
-- Node.js 20 or newer
-- MongoDB on `localhost:27017`
-- RabbitMQ 4 on `localhost:5672`
-
-No MongoDB or RabbitMQ installed? Start them with Docker from the project root:
-
-```bash
-docker compose up -d mongodb                          # MongoDB
-docker compose --profile rabbitmq up -d rabbitmq      # RabbitMQ (management UI: http://localhost:15672, guest / guest)
-```
-
-All commands below run from the project root (`CRUD-users-nestjs-microservice/`).
+| `user-web` | User site: register, sign in, profile | http://localhost:3000 |
+| `dashboard-web` | Admin dashboard: users, admins, charts | http://localhost:3100 |
+| `web-api` | API for the user site | http://localhost:4000/docs |
+| `dashboard-api` | API for the dashboard | http://localhost:4100/docs |
+| `user-service` | Owns the `users` collection | http://localhost:3003/health |
 
 ---
 
-### Backend (NestJS)
+## Quick start
 
-Three services. Start **`user-service` first**: the two API gateways send every request to it.
-
-| Order | Service | Folder | Runs on |
-| --- | --- | --- | --- |
-| 1 | User microservice | `user-service` | HTTP 3003 (health), TCP 4003, RabbitMQ queue |
-| 2 | User-side API | `web-api` | http://localhost:4000 · Swagger at `/docs` |
-| 3 | Admin-side API | `dashboard-api` | http://localhost:4100 · Swagger at `/docs` |
-
-**1. Install and configure** (first time only)
+**You need:** Node.js 20+, Docker (or your own MongoDB and RabbitMQ).
 
 ```bash
-cd user-service  && npm install && cp .env.example .env && cd ..
-cd web-api       && npm install && cp .env.example .env && cd ..
-cd dashboard-api && npm install && cp .env.example .env && cd ..
-```
+# 1. Start MongoDB and RabbitMQ
+docker compose up -d mongodb
+docker compose --profile rabbitmq up -d rabbitmq
 
-Edit each `.env` if your MongoDB or RabbitMQ is not on the default address.
-Change `JWT_SECRET` in `web-api/.env` and `dashboard-api/.env` for anything beyond local use.
+# 2. Install everything (one shared node_modules at the root)
+npm install
 
-**2. Start each service in its own terminal**
+# 3. Create the env files (first time only)
+for d in user-service web-api dashboard-api; do cp $d/.env.example $d/.env; done
+for d in user-web dashboard-web; do cp $d/.env.example $d/.env.local; done
 
-```bash
-# terminal 1
-cd user-service && npm run start:dev
-```
-
-```bash
-# terminal 2
-cd web-api && npm run start:dev
-```
-
-```bash
-# terminal 3
-cd dashboard-api && npm run start:dev
-```
-
-**3. Check it's running**
-
-```bash
-curl http://localhost:3003/health   # {"status":"ok","service":"user-service"}
-curl http://localhost:4000/health   # {"status":"ok"}
-curl http://localhost:4100/health   # {"status":"ok"}
-```
-
-On its first start, `user-service` creates a super admin from `SEED_ADMIN_USERNAME` / `SEED_ADMIN_PASSWORD`
-in `user-service/.env` (default `superadmin` / `superadmin1234`). Change it for anything beyond local use.
-
-**Production build**
-
-```bash
-cd <service> && npm run build && npm run start:prod
-```
-
----
-
-### Frontend (Next.js)
-
-Two apps. Start the backend first: each app calls its API.
-
-| App | Folder | Runs on | Calls |
-| --- | --- | --- | --- |
-| User site | `user-web` | http://localhost:3000 | `web-api` (:4000) |
-| Admin dashboard | `dashboard-web` | http://localhost:3100 | `dashboard-api` (:4100) |
-
-**1. Install and configure** (first time only)
-
-```bash
-cd user-web      && npm install && cp .env.example .env.local && cd ..
-cd dashboard-web && npm install && cp .env.example .env.local && cd ..
-```
-
-`.env.local` holds `NEXT_PUBLIC_API_URL`, the address of the app's API. Change it if the API runs elsewhere.
-
-**2. Start each app in its own terminal**
-
-```bash
-# terminal 4
-cd user-web && npm run dev
-```
-
-```bash
-# terminal 5
-cd dashboard-web && npm run dev
-```
-
-**3. Open them**
-
-- User site: http://localhost:3000. Create an account on the register page.
-- Dashboard: http://localhost:3100. Sign in as the seeded super admin.
-
-**Production build**
-
-```bash
-cd <app> && npm run build && npm start
-```
-
----
-
-### One command: a terminal tab per service (macOS)
-
-After the install and configure steps above, this opens a new terminal window with one tab per service,
-each already running in dev mode. It uses iTerm2 if installed, otherwise Terminal (a window per service).
-
-```bash
-npm run tabs                    # all 5 services
-npm run tabs:backend            # user-service, web-api, dashboard-api
-npm run tabs:frontend           # user-web, dashboard-web
-npm run tabs -- web-api user-web   # any services by name
-```
-
-Stop a service with Ctrl+C in its tab. Add `DRY_RUN=1` in front to print the commands without opening anything.
-
-### One command: everything in one terminal
-
-Starts all five projects in the current terminal, with the output of each prefixed by its name:
-
-```bash
-npm install     # first time only: installs the runner (concurrently)
+# 4. Run all five apps
 npm run dev
 ```
 
-`npm run install:all` installs every project, and `npm run build:all` builds every project.
+Then open:
 
-## Differences from huaysom
+- **User site:** http://localhost:3000. Create an account on the register page.
+- **Dashboard:** http://localhost:3100. Sign in as `superadmin` / `superadmin1234`.
 
-- NestJS 11, Mongoose 8, RxJS 7 (`firstValueFrom` instead of `.toPromise()`).
-- RabbitMQ queues are `durable: true`: RabbitMQ 4 no longer allows the `durable: false` shared queues huaysom used.
-- Passwords are hashed with `bcryptjs` (no native build step).
-- Each gateway signs its own JWT with its own secret and a `scope`, so a user-site token can't be used on the dashboard.
+> The super admin is created on the first start of `user-service`, from `SEED_ADMIN_*` in `user-service/.env`.
+> Change it and the `JWT_SECRET` values for anything beyond local use.
+
+---
+
+## Commands
+
+Run these from the project root.
+
+| Command | What it does |
+| --- | --- |
+| `npm install` | Install dependencies for every app |
+| `npm run dev` | Run all five apps in this terminal |
+| `npm run tabs` | Open one terminal tab per app (macOS) |
+| `npm run tabs:backend` | Tabs for the three NestJS apps only |
+| `npm run tabs:frontend` | Tabs for the two Next.js apps only |
+| `npm run build:all` | Build every app |
+| `npm run start:dev -w web-api` | Run one NestJS app |
+| `npm run dev -w user-web` | Run one Next.js app |
+| `npm install <pkg> -w user-web` | Add a package to one app |
+
+**Start order** when running apps one by one: `user-service` first, then the APIs, then the frontends.
+
+**Health checks:**
+
+```bash
+curl localhost:3003/health
+curl localhost:4000/health
+curl localhost:4100/health
+```
+
+---
+
+## Configuration
+
+| File | Key settings |
+| --- | --- |
+| `user-service/.env` | `MONGODB_URI`, `DB_NAME`, `TCP_PORT`, `RMQ`, `SEED_ADMIN_*` |
+| `web-api/.env` | `PORT`, `JWT_SECRET`, `CORS_ORIGINS`, `RMQ`, `USER_SERVICE_TCP_*` |
+| `dashboard-api/.env` | Same as `web-api` |
+| `user-web/.env.local` | `NEXT_PUBLIC_API_URL` (default `http://localhost:4000`) |
+| `dashboard-web/.env.local` | `NEXT_PUBLIC_API_URL` (default `http://localhost:4100`) |
+
+The RabbitMQ management UI is at http://localhost:15672 (`guest` / `guest`).
+
+---
+
+## Roles
+
+| Role | Can sign in to | Can manage |
+| --- | --- | --- |
+| `user` | User site | Own profile |
+| `admin` | User site, dashboard | Plain users. Can only assign the `user` role |
+| `superAdmin` | User site, dashboard | Everyone, any role |
+
+Nobody can delete themselves, or change their own roles or status.
+
+The dashboard sidebar comes from `GET /menus`, which returns only the items the user's roles allow.
+The menu is defined in `dashboard-api/src/modules/menu/menu.constants.ts`.
+
+---
+
+## How the services talk
+
+Reads go over **TCP**, and writes go over **RabbitMQ**. Each API gateway holds one client of each kind.
+
+| Message pattern | Transport | Triggered by |
+| --- | --- | --- |
+| `user.user.getById` · `getByUsername` · `find` | TCP | `GET /authentication/me`, `GET /users`, `GET /users/:id` |
+| `user.user.register` · `user.auth.validateLogin` | RabbitMQ | `POST /authentication/register`, `POST /authentication/login` |
+| `user.user.create` · `update` · `delete` | RabbitMQ | `POST`/`PATCH`/`DELETE /users`, `PATCH /authentication/me` |
+
+Errors travel back as `{ statusCode, message }`, and the gateways turn them into HTTP errors
+(`utils/send-to-service.ts`).
+
+---
+
+## Tech notes
+
+- NestJS 11, Mongoose 8, Next.js 16, React 19, Tailwind 4.
+- npm workspaces: there is one `node_modules` and one `package-lock.json`, both at the root.
+- Each gateway signs its own JWT with its own secret, so a user-site token is rejected by the dashboard.
+- Passwords are hashed with `bcryptjs`.
+- RabbitMQ queues are `durable: true`, which RabbitMQ 4 requires.
+- Both frontends have light and dark themes.

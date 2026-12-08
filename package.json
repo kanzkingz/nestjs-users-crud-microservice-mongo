@@ -5,7 +5,7 @@
   "version": "1.0.0",
   "description": "CRUD users with NestJS microservices (TCP + RabbitMQ), MongoDB and two Next.js frontends",
   "scripts": {
-    "install:all": "npm --prefix user-service install && npm --prefix web-api install && npm --prefix dashboard-api install && npm --prefix user-web install && npm --prefix dashboard-web install",
+    "install:all": "npm install",
     "build:all": "npm --prefix user-service run build && npm --prefix web-api run build && npm --prefix dashboard-api run build && npm --prefix user-web run build && npm --prefix dashboard-web run build",
     "infra:up": "docker compose up -d mongodb",
     "infra:down": "docker compose down",
